@@ -1,0 +1,27 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "PL", "RUF", "SIM", "UP", "W", "G", "LOG", "S"]
+ignore = [
+    "PLR0912",
+    "PLR0913", # constructors take what they need
+    "PLR0917",
+    "PLR2004", # HTTP status codes
+    "S101", # asserts in tests
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant", "scripts", "tests"]
+combine-as-imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ASYNC110", "E501", "S105", "S106", "PLR0917"]
+"scripts/*" = ["S105", "S106", "S108", "ASYNC109", "ASYNC110", "ASYNC230", "ASYNC240", "LOG015", "PLR0915", "E501"]

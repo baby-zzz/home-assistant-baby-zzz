@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "switch": {
+      "snooze": {
+        "default": "mdi:bell-ring",
+        "state": {
+          "on": "mdi:bell-sleep"
+        }
+      }
+    }
+  }
+}

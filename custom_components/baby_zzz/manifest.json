@@ -1,0 +1,20 @@
+{
+  "domain": "baby_zzz",
+  "name": "Baby Zzz's",
+  "after_dependencies": ["go2rtc"],
+  "categories": ["security_safety.cameras"],
+  "codeowners": ["@baby-zzz"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "dependencies": ["application_credentials"],
+  "documentation": "https://github.com/baby-zzz/home-assistant-baby-zzz",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/baby-zzz/home-assistant-baby-zzz/issues",
+  "loggers": ["custom_components.baby_zzz"],
+  "requirements": [
+    "go2rtc-client>=0.4.0",
+    "python-socketio[asyncio_client]>=5.12,<6"
+  ],
+  "version": "0.1.0"
+}

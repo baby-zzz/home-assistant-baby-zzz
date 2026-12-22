@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "pick_implementation": {
+        "title": "Choose the sign-in method",
+        "data": { "implementation": "Method" },
+        "data_description": { "implementation": "Use the one named Baby Zzz's." }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Your Baby Zzz's sign-in ended. Sign in again to keep your cameras in Home Assistant."
+      }
+    },
+    "abort": {
+      "already_configured": "This account is already added.",
+      "already_in_progress": "A sign-in is already in progress.",
+      "cannot_connect": "Baby Zzz's cannot be reached. Try again later.",
+      "not_allowed": "Baby Zzz's does not accept this sign-in yet.",
+      "authorize_url_timeout": "Creating the sign-in link took too long.",
+      "missing_configuration": "The sign-in is not set up.",
+      "missing_credentials": "The sign-in is not set up.",
+      "missing_claims": "The sign-in service is not ready for Home Assistant yet.",
+      "no_url_available": "Home Assistant has no web address to return to.",
+      "oauth_error": "The sign-in service sent an answer we could not read.",
+      "oauth_failed": "The sign-in failed.",
+      "oauth_implementation_unavailable": "The sign-in service is not available. Try again later.",
+      "oauth_timeout": "The sign-in took too long.",
+      "oauth_unauthorized": "The sign-in was refused.",
+      "reauth_successful": "You are signed in again.",
+      "user_rejected_authorize": "The sign-in was cancelled.",
+      "wrong_account": "Sign in with the same account as before."
+    },
+    "create_entry": { "default": "You are signed in." }
+  },
+  "entity": {
+    "switch": { "snooze": { "name": "Alerts snoozed" } }
+  },
+  "exceptions": {
+    "access_denied": { "message": "You no longer have access to this camera." },
+    "camera_offline": { "message": "The camera is not streaming. Start camera mode on the camera device." },
+    "cannot_connect": { "message": "Baby Zzz's cannot be reached." },
+    "go2rtc_failed": { "message": "The video server of Home Assistant could not use the camera's video." },
+    "go2rtc_missing": { "message": "Live video needs the go2rtc integration." },
+    "no_media": { "message": "The camera answered but sent no video. Your network may block the connection." },
+    "sign_in_expired": { "message": "The sign-in ended. Sign in again." },
+    "sign_in_unavailable": { "message": "The sign-in service is not available." },
+    "signaling_failed": { "message": "The connection to the camera could not be set up." }
+  }
+}
