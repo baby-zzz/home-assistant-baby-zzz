@@ -1,0 +1,11 @@
+# The test harness pins the Home Assistant version the tests run against.
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.17.8
+go2rtc-client==0.4.0
+python-socketio[asyncio_client]==5.20.0
+PyTurboJPEG==1.8.3
+av==19.1.0
+numpy==2.3.2
+ha-ffmpeg==3.2.2
+habluetooth==7.1.2
+bluetooth-auto-recovery==1.6.4
