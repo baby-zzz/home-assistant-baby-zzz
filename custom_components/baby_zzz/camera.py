@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import logging
 from typing import override
 
@@ -20,7 +20,9 @@ from webrtc_models import RTCIceCandidateInit
 
 from homeassistant.components.camera import (
     Camera,
+    CameraCapabilities,
     CameraEntityFeature,
+    StreamType,
     WebRTCAnswer,
     WebRTCCandidate,
     WebRTCError,
@@ -82,6 +84,22 @@ class BabyZzzCamera(BabyZzzEntity, Camera):
         self._viewers: dict[str, _Viewer] = {}
         if coordinator.go2rtc() is not None:
             self._attr_supported_features = CameraEntityFeature.STREAM
+
+    @property
+    @override
+    def camera_capabilities(self) -> CameraCapabilities:
+        """Offer HLS next to WebRTC.
+
+        Home Assistant gives a camera that handles WebRTC itself no HLS. Google
+        displays and other players only play HLS, and this camera has both.
+        """
+        capabilities = super().camera_capabilities
+        if not capabilities.frontend_stream_types:
+            return capabilities
+        return replace(
+            capabilities,
+            frontend_stream_types=capabilities.frontend_stream_types | {StreamType.HLS},
+        )
 
     @property
     @override

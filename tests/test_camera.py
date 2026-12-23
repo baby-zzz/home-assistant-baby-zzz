@@ -42,7 +42,8 @@ async def test_webrtc_viewer(
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "camera/capabilities", "entity_id": ENTITY})
     reply = await client.receive_json()
-    assert reply["result"]["frontend_stream_types"] == ["web_rtc"]
+    # HLS is what Google displays play, WebRTC is for dashboards and Echo Show.
+    assert sorted(reply["result"]["frontend_stream_types"]) == ["hls", "web_rtc"]
 
     await client.send_json_auto_id(
         {"type": "camera/webrtc/offer", "entity_id": ENTITY, "offer": "v=0 browser"}
