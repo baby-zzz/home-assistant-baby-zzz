@@ -30,7 +30,7 @@ from scripts.webrtc_viewer import PAGE  # noqa: E402
 from tests.fake_server import PHONE_CAMERA, FakeServer  # noqa: E402
 
 IMAGE = "homeassistant/home-assistant:2026.12.3"
-NAME = "baby-zzz-e2e"
+NAME = "bz-ha-e2e"
 FAKE_PORT = 18999
 HA = "http://127.0.0.1:18123"
 
