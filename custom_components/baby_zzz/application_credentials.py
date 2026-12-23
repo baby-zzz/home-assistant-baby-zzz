@@ -23,8 +23,16 @@ class PkceImplementation(config_entry_oauth2_flow.LocalOAuth2ImplementationWithP
 
     @property
     def extra_authorize_data(self) -> dict:
-        """Ask for a sign-in that lasts."""
-        return {**super().extra_authorize_data, "scope": OAUTH_SCOPE}
+        """Ask for a sign-in that lasts.
+
+        `prompt=login` always shows the form. Without it, a browser that is
+        already signed in would add that account without asking.
+        """
+        return {
+            **super().extra_authorize_data,
+            "scope": OAUTH_SCOPE,
+            "prompt": "login",
+        }
 
 
 def _endpoints(hass: HomeAssistant) -> tuple[str, str]:

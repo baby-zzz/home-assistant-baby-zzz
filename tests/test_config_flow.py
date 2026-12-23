@@ -31,6 +31,7 @@ async def sign_in(
     query = parse_qs(urlsplit(result["url"]).query)
     assert query["client_id"] == ["baby-zzz-homeassistant"]
     assert query["scope"] == ["openid offline_access"]
+    assert query["prompt"] == ["login"]
     assert query["code_challenge_method"] == ["S256"]
     assert query["redirect_uri"] == ["https://my.home-assistant.io/redirect/oauth"]
     assert "client_secret" not in query

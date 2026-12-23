@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from aiohttp import ClientError
+from aiohttp import ClientError, ClientTimeout
 import voluptuous as vol
 from yarl import URL
 
@@ -148,14 +148,17 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         return
     url = f"{settings(hass)[CONF_ISSUER].rstrip('/')}/protocol/openid-connect/revoke"
     try:
-        await async_get_clientsession(hass).post(
+        async with async_get_clientsession(hass).post(
             url,
             data={
                 "client_id": CLIENT_ID,
                 "token": refresh_token,
                 "token_type_hint": "refresh_token",
             },
-        )
+            timeout=ClientTimeout(total=10),
+        ) as response:
+            if response.status >= 400:
+                _LOGGER.warning("Could not sign out: %s", response.status)
     except (ClientError, TimeoutError) as err:
         _LOGGER.debug("Could not revoke the sign-in: %s", type(err).__name__)
 
