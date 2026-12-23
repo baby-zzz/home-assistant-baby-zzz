@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field, replace
 import logging
+from time import monotonic
 from typing import override
 
 from aiohttp import ClientError
@@ -34,7 +36,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import BabyZzzConfigEntry
-from .const import DOMAIN
+from .const import DOMAIN, IMAGE_CACHE_SECONDS
 from .coordinator import KIND_IP, BabyZzzCoordinator
 from .entity import BabyZzzEntity, add_per_camera
 from .stream import StreamError
@@ -82,6 +84,9 @@ class BabyZzzCamera(BabyZzzEntity, Camera):
         super().__init__(coordinator, camera_id, "camera")
         Camera.__init__(self)
         self._viewers: dict[str, _Viewer] = {}
+        self._image: bytes | None = None
+        self._image_at = 0.0
+        self._image_lock = asyncio.Lock()
         if coordinator.go2rtc() is not None:
             self._attr_supported_features = CameraEntityFeature.STREAM
 
@@ -114,10 +119,20 @@ class BabyZzzCamera(BabyZzzEntity, Camera):
     async def async_camera_image(
         self, width: int | None = None, height: int | None = None
     ) -> bytes | None:
-        """Return the latest preview; this never wakes the camera."""
-        if not (url := self.camera_data.get("preview")):
-            return None
-        return await self.coordinator.api.get_image(url)
+        """Return the latest preview; this never wakes the camera.
+
+        An open dashboard asks every 10 seconds, but the picture changes only when
+        the last viewer leaves, so one download serves IMAGE_CACHE_SECONDS.
+        """
+        async with self._image_lock:
+            if not (url := self.camera_data.get("preview")):
+                self._image = None
+                return None
+            if self._image and monotonic() - self._image_at < IMAGE_CACHE_SECONDS:
+                return self._image
+            self._image = await self.coordinator.api.get_image(url)
+            self._image_at = monotonic()
+            return self._image
 
     @override
     async def stream_source(self) -> str | None:

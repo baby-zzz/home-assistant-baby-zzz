@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from custom_components.baby_zzz import async_remove_config_entry_device, get_go2rtc
+from custom_components.baby_zzz.const import IMAGE_CACHE_SECONDS
 from homeassistant.components import camera as camera_component
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -30,6 +32,46 @@ async def test_still_image_does_not_wake_the_camera(
     entry.runtime_data.data.cameras[PHONE_CAMERA]["preview"] = None
     with pytest.raises(HomeAssistantError):
         await camera_component.async_get_image(hass, ENTITY)
+
+
+async def test_still_image_that_breaks_off_is_not_shown(
+    hass: HomeAssistant, entry, server
+):
+    server.preview_cut = True
+    with pytest.raises(HomeAssistantError):
+        await camera_component.async_get_image(hass, ENTITY)
+
+
+async def test_still_image_is_downloaded_once_a_minute(
+    hass: HomeAssistant, entry, server
+):
+    async def show() -> bytes:
+        return (await camera_component.async_get_image(hass, ENTITY)).content
+
+    before = server.preview_requests
+    with patch("custom_components.baby_zzz.camera.monotonic") as clock:
+        clock.return_value = 1000.0
+        assert await asyncio.gather(show(), show(), show()) == [JPEG] * 3
+        clock.return_value += IMAGE_CACHE_SECONDS - 1
+        assert await show() == JPEG
+        assert server.preview_requests == before + 1
+
+        clock.return_value += 2
+        assert await show() == JPEG
+        assert server.preview_requests == before + 2
+
+    # A removed picture is not shown from memory.
+    entry.runtime_data.data.cameras[PHONE_CAMERA]["preview"] = None
+    with pytest.raises(HomeAssistantError):
+        await show()
+
+
+async def test_failed_download_is_tried_again(hass: HomeAssistant, entry, server):
+    server.preview_cut = True
+    with pytest.raises(HomeAssistantError):
+        await camera_component.async_get_image(hass, ENTITY)
+    server.preview_cut = False
+    assert (await camera_component.async_get_image(hass, ENTITY)).content == JPEG
 
 
 async def test_webrtc_viewer(

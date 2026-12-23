@@ -29,4 +29,5 @@ STUN_URLS: Final = ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:193
 HA_MANAGED_RTSP_URL: Final = "rtsp://127.0.0.1:18554"
 
 UPDATE_INTERVAL_SECONDS: Final = 60
+IMAGE_CACHE_SECONDS: Final = 60
 SNOOZE_MINUTES: Final = 30

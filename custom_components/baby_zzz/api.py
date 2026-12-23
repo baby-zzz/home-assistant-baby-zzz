@@ -14,6 +14,7 @@ from .const import STUN_URLS, VERSION
 USER_AGENT = f"home-assistant-baby-zzz/{VERSION}"
 _TIMEOUT = ClientTimeout(total=20)
 _MAX_IMAGE_BYTES = 10 * 1024 * 1024
+_IMAGE_CHUNK_BYTES = 64 * 1024
 
 
 class BabyZzzError(Exception):
@@ -132,7 +133,12 @@ class BabyZzzApi:
             ) as response:
                 if response.status != 200:
                     return None
-                data = await response.content.read(_MAX_IMAGE_BYTES + 1)
+                # read(n) would return what has arrived so far, not the whole picture.
+                data = bytearray()
+                async for chunk in response.content.iter_chunked(_IMAGE_CHUNK_BYTES):
+                    data += chunk
+                    if len(data) > _MAX_IMAGE_BYTES:
+                        return None
         except ClientError, TimeoutError:
             return None
-        return data if len(data) <= _MAX_IMAGE_BYTES else None
+        return bytes(data)

@@ -42,6 +42,8 @@ class FakeServer:
         self.events: list[tuple[str, str, Any]] = []
         self.connections: list[dict[str, Any]] = []
         self.members: dict[str, dict[str, Any]] = {}
+        self.preview_cut = False
+        self.preview_requests = 0
         self.cameras = [
             {"id": PHONE_CAMERA, "name": "Nursery", "account": ACCOUNT, "preview": None}
         ]
@@ -130,7 +132,19 @@ class FakeServer:
         self.app.router.add_delete(path, snooze)
 
         async def preview(request: web.Request) -> web.StreamResponse:
-            return web.Response(body=JPEG, content_type="image/jpeg")
+            self.preview_requests += 1
+            # In pieces, as over the internet; `preview_cut` breaks off half way.
+            response = web.StreamResponse(headers={"Content-Type": "image/jpeg"})
+            response.content_length = len(JPEG)
+            await response.prepare(request)
+            half = len(JPEG) // 2
+            await response.write(JPEG[:half])
+            await asyncio.sleep(0.05)
+            if self.preview_cut:
+                request.transport.abort()
+                return response
+            await response.write(JPEG[half:])
+            return response
 
         self.app.router.add_get("/preview/{camera}", preview)
 
