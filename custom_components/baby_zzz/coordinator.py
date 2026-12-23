@@ -58,6 +58,8 @@ class BabyZzzCoordinator(DataUpdateCoordinator[BabyZzzData]):
         self.device_id = device_id
         self.streams: dict[str, CameraStream] = {}
         self._own_account: str | None = None
+        # Presence events since the last fetch began: newer than the list it returns.
+        self._presence: dict[str, bool] = {}
         self.account_signaling = AccountSignaling(
             api.session,
             api.base_url,
@@ -68,6 +70,7 @@ class BabyZzzCoordinator(DataUpdateCoordinator[BabyZzzData]):
         )
 
     async def _async_update_data(self) -> BabyZzzData:
+        self._presence.clear()
         try:
             claims = token_claims(await self.api.get_token())
             self._own_account = claims.get("account")
@@ -84,6 +87,9 @@ class BabyZzzCoordinator(DataUpdateCoordinator[BabyZzzData]):
             ) from err
         cameras = {c["id"]: {**c, "kind": KIND_PHONE} for c in phones}
         cameras.update({c["id"]: {**c, "kind": KIND_IP} for c in ip_cameras})
+        for camera_id, online in self._presence.items():
+            if cameras.get(camera_id, {}).get("kind") == KIND_IP:
+                cameras[camera_id]["relayOnline"] = online
         for camera_id in set(self.streams) - set(cameras):
             await self.streams.pop(camera_id).close()
         return BabyZzzData(cameras, {a["camera"]: a for a in alerts})
@@ -114,7 +120,9 @@ class BabyZzzCoordinator(DataUpdateCoordinator[BabyZzzData]):
 
     @callback
     def _on_presence(self, presence: dict[str, Any]) -> None:
-        camera = self.data.cameras.get(presence.get("camera", ""))
+        camera_id = presence.get("camera", "")
+        self._presence[camera_id] = bool(presence.get("online"))
+        camera = self.data.cameras.get(camera_id)
         if camera is None or camera["kind"] != KIND_IP:
             self._on_refresh()
             return

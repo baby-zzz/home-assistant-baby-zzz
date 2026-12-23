@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from unittest.mock import patch
 
 from custom_components.baby_zzz.const import DOMAIN
 from custom_components.baby_zzz.diagnostics import async_get_config_entry_diagnostics
@@ -68,6 +69,27 @@ async def test_presence_and_new_camera(hass: HomeAssistant, entry, server: FakeS
     del server.cameras[0]
     await coordinator.async_refresh()
     assert state(hass, "camera.nursery") == "unavailable"
+
+
+async def test_presence_during_a_refresh_is_kept(
+    hass: HomeAssistant, entry, server: FakeServer
+):
+    """The list being fetched is older than an event that arrives meanwhile."""
+    coordinator = entry.runtime_data
+    await until(lambda: coordinator.account_signaling.connected)
+    get_noise_alerts = coordinator.api.get_noise_alerts
+
+    async def relay_stops_meanwhile():
+        coordinator._on_presence({"camera": IP_CAMERA, "online": False})
+        return await get_noise_alerts()
+
+    with patch.object(coordinator.api, "get_noise_alerts", relay_stops_meanwhile):
+        await coordinator.async_refresh()
+    assert state(hass, "binary_sensor.crib_connectivity") == "off"
+
+    # The next list is newer than the event.
+    await coordinator.async_refresh()
+    assert state(hass, "binary_sensor.crib_connectivity") == "on"
 
 
 async def test_snooze(hass: HomeAssistant, entry, server: FakeServer):
