@@ -1,5 +1,10 @@
 {
   "entity": {
+    "sensor": {
+      "picture_time": {
+        "default": "mdi:image-outline"
+      }
+    },
     "switch": {
       "snooze": {
         "default": "mdi:bell-ring",

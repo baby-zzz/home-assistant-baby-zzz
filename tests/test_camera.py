@@ -42,9 +42,35 @@ async def test_still_image_that_breaks_off_is_not_shown(
         await camera_component.async_get_image(hass, ENTITY)
 
 
-async def test_still_image_is_downloaded_once_a_minute(
+async def test_still_image_is_downloaded_only_when_it_changes(
     hass: HomeAssistant, entry, server
 ):
+    async def show() -> bytes:
+        return (await camera_component.async_get_image(hass, ENTITY)).content
+
+    before = server.preview_requests
+    with patch("custom_components.baby_zzz.camera.monotonic") as clock:
+        clock.return_value = 1000.0
+        assert await asyncio.gather(show(), show(), show()) == [JPEG] * 3
+        clock.return_value += 24 * 3600
+        # Each list signs the link anew; that is not a new picture.
+        server.cameras[0]["preview"] += "&signed=again"
+        await entry.runtime_data.async_refresh()
+        assert await show() == JPEG
+        assert server.preview_requests == before + 1
+
+        server.cameras[0]["previewAt"] = "2026-12-24T01:00:00.000Z"
+        await entry.runtime_data.async_refresh()
+        assert [await show(), await show()] == [JPEG] * 2
+        assert server.preview_requests == before + 2
+
+
+async def test_still_image_from_an_older_service_is_downloaded_once_a_minute(
+    hass: HomeAssistant, entry, server
+):
+    del server.cameras[0]["previewAt"]
+    await entry.runtime_data.async_refresh()
+
     async def show() -> bytes:
         return (await camera_component.async_get_image(hass, ENTITY)).content
 
@@ -61,7 +87,8 @@ async def test_still_image_is_downloaded_once_a_minute(
         assert server.preview_requests == before + 2
 
     # A removed picture is not shown from memory.
-    entry.runtime_data.data.cameras[PHONE_CAMERA]["preview"] = None
+    server.cameras[0]["preview"] = None
+    await entry.runtime_data.async_refresh()
     with pytest.raises(HomeAssistantError):
         await show()
 

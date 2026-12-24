@@ -14,6 +14,7 @@ checking on your child. Do not rely on either of them to keep a child safe.
 
 - Adds one device for each camera of your account.
 - **Camera**: live picture and sound, over WebRTC and HLS, and a still image.
+- **Last picture** sensor: when the still image was saved.
 - **Online** sensor, for IP cameras connected through Baby Zzz's Desktop.
 - **Alerts snoozed** switch: snoozes your noise alerts for one camera for 30 minutes.
 
@@ -75,7 +76,10 @@ about 30 seconds (a Home Assistant player can keep it open a little longer).
 
 Things to know:
 
-- The first picture takes a while. In a test on one computer, with a simulated
+- The still image is the last picture saved by the app, usually when somebody stopped
+  watching. It also shows while the camera is off, so it can be old. The **Last
+  picture** sensor says when it was saved. Showing it never starts the camera.
+- The first live picture takes a while. In a test on one computer, with a simulated
   camera, HLS was playable after about 11 seconds.
 - A camera that cannot send H.264 video may not play on displays that need HLS.
 - Leave **Preload stream** off for these cameras. It would keep the camera streaming

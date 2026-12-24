@@ -21,6 +21,7 @@ USER = "22222222-2222-4222-8222-222222222222"
 PHONE_CAMERA = "66666666-6666-4666-8666-666666666666"
 IP_CAMERA = "99999999-9999-4999-8999-999999999999"
 # A tiny valid JPEG header is enough for the tests.
+PICTURE_TIME = "2026-12-23T02:15:00.123Z"
 JPEG = b"\xff\xd8\xff\xe0fake-jpeg\xff\xd9"
 
 
@@ -45,7 +46,13 @@ class FakeServer:
         self.preview_cut = False
         self.preview_requests = 0
         self.cameras = [
-            {"id": PHONE_CAMERA, "name": "Nursery", "account": ACCOUNT, "preview": None}
+            {
+                "id": PHONE_CAMERA,
+                "name": "Nursery",
+                "account": ACCOUNT,
+                "preview": None,
+                "previewAt": PICTURE_TIME,
+            }
         ]
         self.ip_cameras = [
             {
@@ -53,6 +60,7 @@ class FakeServer:
                 "name": "Crib",
                 "account": ACCOUNT,
                 "preview": None,
+                "previewAt": PICTURE_TIME,
                 "relayOnline": True,
                 "relayLabel": "Home computer",
             }

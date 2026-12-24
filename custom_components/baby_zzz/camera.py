@@ -86,6 +86,7 @@ class BabyZzzCamera(BabyZzzEntity, Camera):
         self._viewers: dict[str, _Viewer] = {}
         self._image: bytes | None = None
         self._image_at = 0.0
+        self._image_taken: str | None = None
         self._image_lock = asyncio.Lock()
         if coordinator.go2rtc() is not None:
             self._attr_supported_features = CameraEntityFeature.STREAM
@@ -122,15 +123,22 @@ class BabyZzzCamera(BabyZzzEntity, Camera):
         """Return the latest preview; this never wakes the camera.
 
         An open dashboard asks every 10 seconds, but the picture changes only when
-        the last viewer leaves, so one download serves IMAGE_CACHE_SECONDS.
+        the last viewer leaves. The camera list says when it was saved, so each
+        picture is downloaded once. A service that does not say so yet gives none:
+        then one download serves IMAGE_CACHE_SECONDS.
         """
         async with self._image_lock:
             if not (url := self.camera_data.get("preview")):
                 self._image = None
                 return None
-            if self._image and monotonic() - self._image_at < IMAGE_CACHE_SECONDS:
+            taken = self.camera_data.get("previewAt")
+            unchanged = taken == self._image_taken and (
+                taken or monotonic() - self._image_at < IMAGE_CACHE_SECONDS
+            )
+            if self._image and unchanged:
                 return self._image
             self._image = await self.coordinator.api.get_image(url)
+            self._image_taken = taken
             self._image_at = monotonic()
             return self._image
 

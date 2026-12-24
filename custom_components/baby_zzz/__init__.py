@@ -43,7 +43,12 @@ from .stream import Go2Rtc
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.CAMERA, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.CAMERA,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 type BabyZzzConfigEntry = ConfigEntry[BabyZzzCoordinator]
 

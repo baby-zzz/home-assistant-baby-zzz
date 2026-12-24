@@ -33,6 +33,7 @@
     "create_entry": { "default": "You are signed in." }
   },
   "entity": {
+    "sensor": { "picture_time": { "name": "Last picture" } },
     "switch": { "snooze": { "name": "Alerts snoozed" } }
   },
   "exceptions": {

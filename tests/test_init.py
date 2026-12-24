@@ -30,6 +30,7 @@ async def test_devices_and_entities(hass: HomeAssistant, entry, server: FakeServ
     assert state(hass, "camera.crib") == "idle"
     assert state(hass, "binary_sensor.crib_connectivity") == "on"
     assert state(hass, "switch.nursery_alerts_snoozed") == "off"
+    assert state(hass, "sensor.nursery_last_picture") == "2026-12-23T02:15:00+00:00"
     # Nothing is known about a phone camera without making it stream.
     assert hass.states.get("binary_sensor.nursery_connectivity") is None
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
@@ -38,10 +39,29 @@ async def test_devices_and_entities(hass: HomeAssistant, entry, server: FakeServ
         ("Crib", "IP camera"),
     }
     assert (
-        len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 4
+        len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 6
     )
     # Setting up never asks a camera to stream.
     assert not any(name == "register" for name, _, _ in server.events)
+
+
+async def test_time_of_the_last_picture(hass: HomeAssistant, entry, server: FakeServer):
+    server.cameras[0]["previewAt"] = "2026-12-24T01:00:00.000Z"
+    server.ip_cameras[0].update(preview=None, previewAt=None)
+    await entry.runtime_data.async_refresh()
+    assert state(hass, "sensor.nursery_last_picture") == "2026-12-24T01:00:00+00:00"
+    assert state(hass, "sensor.crib_last_picture") == "unknown"
+
+
+async def test_no_picture_time_from_an_older_service(
+    hass: HomeAssistant, server: FakeServer, with_go2rtc
+):
+    for camera in (*server.cameras, *server.ip_cameras):
+        del camera["previewAt"]
+    entry = make_entry(server)
+    await setup(hass, entry)
+    assert not hass.states.async_entity_ids("sensor")
+    await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_presence_and_new_camera(hass: HomeAssistant, entry, server: FakeServer):
